@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>frontier — Daria Glishchinskaia</title>
+
+  <style>
+    /* Baseline responsive safety */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: hidden; }
+img, video, svg { max-width: 100%; height: auto; }
+
+/* Prevent common overflow from long strings */
+p, h1, h2, h3, h4, h5, h6, a, li, span {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Forms/buttons tap comfort */
+button, input, select, textarea { font: inherit; }
+button, a { touch-action: manipulation; }
+
+    @font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Medium.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+    :root{
+      --bg:#fff;
+      --fg:#000;
+
+      --top-gap:46px;     /* space above photos for dots */
+      --dot-size:5px;
+      --dot-gap:6px;
+      --dot-shift:-10px;  /* negative = shift left */
+
+      --edge-zone:80px;   /* px near left/right edges that triggers scrolling */
+      --max-speed:18;     /* px per frame */
+      --page-pad:0px;     /* keep 0 for flush look */
+    }
+
+body{
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+}
+
+:root{
+  --bg:#fff;
+  --fg:#000;
+
+  /* ✅ top white stripe height */
+  --topbar-h:56px;
+
+  /* keep using this as the reserved height above photos */
+  --top-gap: var(--topbar-h);
+
+  --dot-size:5px;
+  --dot-gap:6px;
+  --dot-shift:-10px;
+
+  /* ✅ remove frames so content touches sides */
+  --left-frame: 0px;
+  --right-frame: 0px;
+
+  --end-gap: 24px;
+  --page-pad-top:0px;
+  --page-pad:0px;
+}
+
+/* ✅ fixed top stripe, opaque, no border/frame */
+.topbar{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-h);
+  background: var(--bg);
+  z-index: 20;
+}
+
+/* ✅ stage must be positioned, and touch edges */
+.stage{
+  position: fixed;      /* IMPORTANT: your top/left/right/bottom now apply */
+  inset: 0;             /* touch all sides */
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* photos start under the stripe */
+.viewport{
+  position: absolute;
+  inset: 0;
+  padding-top: var(--top-gap);
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.viewport::-webkit-scrollbar{ display: none; }
+
+/* ✅ menu-link anchored inside the stripe */
+.menu-link{
+  position: fixed;
+  top: calc(var(--topbar-h) / 2);
+  left: 98%;
+  transform: translate(-50%, -50%) translateX(var(--dot-shift));
+  z-index: 30; /* above stripe */
+  padding: 8px 12px;
+  text-decoration: none;
+  filter: blur(3.25px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro-panel{
+  flex: 0 0 var(--intro-w, 500px);
+  height: 100%;
+  background: var(--bg);
+  position: relative;   /* ✅ for absolute-positioned text */
+  box-sizing: border-box;
+}
+
+.intro-title{ /* здесь ты стайлишь надпись фронтир */
+  /* MOVE TITLE HERE */
+  position: absolute;
+  left: 45%;
+  top: calc(25vh - var(--topbar-h));
+  top: calc(25dvh - var(--topbar-h)); /* 25% of the window, as on shadows */
+  
+  /* CHANGE TITLE FONT STYLING HERE */
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  font-weight: 400;
+  opacity: 0.75;
+  font-style: italic;
+}
+
+.intro-txt{ /* здесь ты стайлишь надпись txt */
+  /* MOVE txt HERE */
+  position: absolute;
+  top: calc(50vh - var(--topbar-h));
+  top: calc(50dvh - var(--topbar-h)); /* 50% of the window, as on shadows */
+  left: 30%;
+
+  /* CHANGE txt FONT STYLING HERE */
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  padding: 0;
+  font-family: inherit;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  opacity: 0.55;
+  cursor: pointer;
+  font-style: italic;
+}
+
+
+/* kill the default dotted focus outline that can look like tiny blinking dots */
+.menu-link:focus-visible{
+  outline: 2px solid #000;
+  outline-offset: 6px;
+}
+
+/* Remove the stray pseudo-element that creates the tiny extra dots */
+.dots::before,
+.dots::after{
+  content: none !important;
+  display: none !important;
+}
+
+/* (Optional) also prevent pseudo-elements on the link itself */
+.menu-link::before,
+.menu-link::after{
+  content: none !important;
+  display: none !important;
+}
+
+
+
+    .dots{ display:flex; gap: var(--dot-gap); }
+    .dot{
+      width: var(--dot-size);
+      height: var(--dot-size);
+      border-radius: 50%;
+      background: var(--fg); /* black dots */
+      opacity: 0.9;
+    }
+    .menu-link:focus-visible{
+      outline: 2px solid var(--fg);
+      outline-offset: 4px;
+    }
+
+
+
+    /* Scrolling strip */
+.strip{
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  will-change: transform;
+  transform: translate3d(0,0,0);
+}
+
+.start-spacer,
+.end-spacer{
+  flex: 0 0 var(--end-gap);
+  height: 100%;
+}
+
+    .strip img{
+      display: block;
+      height: 100%;
+      width: auto;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+  /* txt pop-up */
+.modal-backdrop{
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+}
+.modal-backdrop.open{ display: grid; }
+
+.modal{
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: 48px 32px;
+  background: #fff;
+  color: #000;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.modal p{ margin: 0; opacity: 0.75; }
+
+.modal-close{
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #000;
+  padding: 6px 12px;
+  font: inherit;
+  font-style: normal;
+  font-size: 20px;
+  opacity: 0.6;
+  cursor: pointer;
+}
+/* long project texts: wider, left-aligned, scrolls inside the popup if taller than the screen */
+.modal.long{
+  width: min(100%, 640px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 48px 40px 40px;
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: left;
+}
+.modal.long p + p{ margin-top: 1em; }
+.modal.long .byline{ opacity: 0.7; }
+@media (max-width: 640px){
+  .modal.long{ padding: 44px 22px 28px; font-size: 14px; }
+}
+/* pictures stay blurred while loading, same as the rehearsal page */
+img.is-loading{
+  filter: blur(18px);
+  transform: translateZ(0);
+  /* tiny copy of the picture, shown until the full one arrives */
+  background: var(--thumb) center / 100% 100% no-repeat;
+}
+
+/* --- Mobile: shorter intro, as on bram --- */
+@media (max-width: 768px){
+  :root{ --intro-w: 320px; }
+  /* start position on phones: title, txt and first picture 60px further left */
+  .intro-panel{ margin-left: -60px; }
+}
+</style>
+</head>
+
+<body>
+  <div class="topbar" aria-hidden="true"></div>
+  <!-- Dots link to index.html -->
+  <a class="menu-link" href="index.html" aria-label="Open menu">
+    <span class="dots" aria-hidden="true">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </span>
+  </a>
+
+  <div class="stage" id="stage">
+    <div class="viewport">
+<div class="strip" id="strip">
+  <!-- small left white gap only visible at the far-right limit -->
+  <span class="start-spacer" aria-hidden="true"></span>
+
+  <!-- ✅ new moving “white picture” -->
+  <div class="intro-panel">
+    <div class="intro-title">frontier</div>
+    <button class="intro-txt" id="txtBtn" type="button">txt</button>
+  </div>
+
+  <img src="front/01.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBQCdASoVACAAPtlWpEyoJKOiN/VYAQAbCWkAAUWW2wJaGfDH6/uPzyF2MCleu3KIAP4Vb7ze4NG40r1Mu9onSd4mtF0gTVvU0DUo7QrjqRPMNjSIPriKI85e2Tn8mBTxhPtCAAA=)">
+  <img src="front/02.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAAAwBQCdASoVACAAPtFQoUyoJKMiN/qoAQAaCWkAzfwUvBsZ8OEMhap5u+UW6qPa0Is/4AD7km8T7SoWSenhSXvasOkYMkGH9cRjEuue8L0vWACUnSG2Nmq7xkW/414qCytH/U44ONoQhHiRPi6JygAA)">
+  <img src="front/03.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAACQBQCdASoVACAAPt1iqk8opaOiKAqpEBuJaQASAATgWZ9SwoCeOL8kJBKqxcrpk19KHKaYwAD+Il6wVXXqFUbg4JRZDyxV/uldcEkw64RFf0k0EegTK/BgB7LHfS3+Vnb/QN0G30sZvf8vwaLzVGTsPBvqbXCvWKXTNLhdiDFi/IovEJeWx9nQl9U8aI/XhVrdVi8kpUb+1DHpZDunP2OJeTgAAA==)">
+  <img src="front/04.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADQBACdASoVACAAPtlaoUyoJSMiMAwBABsJaQAAYdkJ3BPdU10hSJ+iezUC+89sAADiXaCNF3tfAmm2XJzJqY0prxAtA2UHFwJ21TiOvVp7BmZaVzvJZHnl3X4m55QQ4myEQWC+WivAFdarXD+zvrkZy2fNSuQmOdmld+AA)">
+  <img src="front/05.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAADQBACdASoVACAAPt1cqE6opKOiMBgIARAbiWkAz2Qw6q6golcvxZN01wEK/fEWgADhyBjzOvGE3ZB4GJaN5V+a22JyymZx1uH6j4Q4mezuuwxwaVSKJW4ng+HEWU4HleKMahXVr4Xx9Bn0vSJF+fI1481gvepAAAA=)">
+  <img src="front/06.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwBACdASoVACAAPt1irU8opaSiKAqpEBuJaQDM0DTruBcZwrj3xGywcF0drjY48gAA/sAeodHFelvILaVhEimB+cnWyTIwCJbAU2NQhOIE+3cyfOUBJwg0kP4t8MTEGIpTFpc0ozNbi9tIp6hYAA==)">
+  <img src="front/07.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAwBQCdASoVACAAPt1cpkyopSOiMAgBEBuJaQDMWBZ1OdVK6NczRx4bAyFlYm/y+30qnADwPQvIBW9YSYClRtgIqv8PXNHg/0vy3XxwoVuOYKfO3LimZPBQ1yRrOHT/+dYFG//aAA4n5yntfhuHeGScDu52ABIxWF5D1pBSRSUVGrfTnxg4GgAA)">
+  <img src="front/08.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAADwBACdASoVACAAPt1orFEopaQiqAgBEBuJaQASAAhNcIjlYp//mLYKqtk0aqcFMmAA/vWhR+2TP6qncFyh8jSj24Zdigy/SsVJuNaX6l9BE+ild2usBXQwekdAF9z72RRKgqDmHALzd1ZJxWtQ/qUbeCtDxoWDcrx83rmEw4XzZAy2GzVOsq70Gr4X62ZC09Ig3e1vdFd5IXhtidcCEVOWWCp6TlQ5hWfmIAAA)">
+
+  <span class="end-spacer" aria-hidden="true"></span>
+</div>
+
+
+</div>
+
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal long" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">&times;</button>
+      <p><span class="byline">text by Andrew Jakovlev</span></p>
+      <p>Travel is driven by the search for a liminal experience—a patient, physical movement toward the unprecedented, leading to a sudden awareness of the &quot;here and now&quot; at the very edge of a boundary. In places where the connection to the mundane dissolves, one begins to hear the whisper of a presence. The solitary, the abandoned, and the lost—all serve to link one’s personal experience with the lives of others, in a way that is both vague and tremulous—much like the horizon itself. And just as the earth remains steadfast and the sky eternal, between them lies this presence.</p>
+      <p>This series consists of photographs taken during various journeys, united by a recurring compositional structure. Each landscape features a three-layered arrangement: the ground and the sky appear in ever-changing configurations, while, in the middle, an object—an artifact of civilization—is placed. This object illuminates the boundary between humanity and nature, between the fleeting moment and the passage of time, and between external and internal experience. The images are framed in a vertical orientation, departing from the traditional landscape format; this verticality serves to underscore the dialectic between the earthly and the celestial.</p>
+    </div>
+  </div>
+
+<script>
+  // blur pictures while they load, same as the rehearsal page
+  document.querySelectorAll('img').forEach((img) => {
+    img.classList.toggle('is-loading', !img.complete);
+    img.addEventListener('load', () => img.classList.remove('is-loading'));
+    img.addEventListener('error', () => {
+      console.warn('Missing image:', img.getAttribute('src'));
+      img.style.display = 'none';
+    });
+  });
+</script>
+
+<script>
+  const viewport = document.querySelector('.viewport');
+
+  // mouse wheel scrolls sideways, touch uses native scrolling
+  window.addEventListener('wheel', (e) => {
+    // while the txt popup is open, the wheel scrolls its text, not the pictures
+    if (e.target.closest && e.target.closest('.modal-backdrop')) return;
+    // use vertical as primary (mouse wheel), fall back to deltaX (trackpad)
+    const delta = (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) ? e.deltaY : e.deltaX;
+
+    const speed = 1.2; // tune
+    viewport.scrollLeft += delta * speed;
+
+    e.preventDefault();
+  }, { passive: false });
+
+  // -------------------------
+  // keep your modal code below
+  // -------------------------
+
+  const txtBtn = document.getElementById('txtBtn');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalClose = document.getElementById('modalClose');
+
+  function openModal(open){
+    modalBackdrop.classList.toggle('open', open);
+    modalBackdrop.setAttribute('aria-hidden', String(!open));
+  }
+
+  // runs once the modal markup is added to the page
+  if (modalBackdrop && modalClose) {
+    txtBtn.addEventListener('click', () => openModal(true));
+    modalClose.addEventListener('click', () => openModal(false));
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) openModal(false);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') openModal(false);
+    });
+  }
+</script>
+
+<!-- visitor statistics (GoatCounter: no cookies, dashboard at https://glishchinskaia.goatcounter.com) -->
+<script data-goatcounter="https://glishchinskaia.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>sports club — Daria Glishchinskaia</title>
+
+  <style>
+    /* SPORT PAGE — base wrapper (desktop + mobile) */
+.sport-page {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* MOBILE: allow natural page scrolling */
+@media (max-width: 768px) {
+  html, body {
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Critical: if sport wrapper was locking the viewport */
+  .sport-page {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+    position: relative !important;
+  }
+
+  /* If you have any inner container set to 100vh, kill it on mobile */
+  .sport-page * {
+    /* don’t do this globally site-wide; sport-only is fine */
+  }
+}
+    /* Baseline responsive safety */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: hidden; }
+img, video, svg { max-width: 100%; height: auto; }
+
+/* Prevent common overflow from long strings */
+p, h1, h2, h3, h4, h5, h6, a, li, span {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Forms/buttons tap comfort */
+button, input, select, textarea { font: inherit; }
+button, a { touch-action: manipulation; }
+
+    @font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Medium.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{
+  font-family: "Montserrat";
+  src: url("fonts/montserrat/Montserrat/Montserrat-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+    :root{
+      --bg:#fff;
+      --fg:#000;
+
+      --top-gap:46px;     /* space above photos for dots */
+      --dot-size:5px;
+      --dot-gap:6px;
+      --dot-shift:-10px;  /* negative = shift left */
+
+      --edge-zone:80px;   /* px near left/right edges that triggers scrolling */
+      --max-speed:18;     /* px per frame */
+      --page-pad:0px;     /* keep 0 for flush look */
+    }
+
+body{
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+}
+
+:root{
+  --bg:#fff;
+  --fg:#000;
+
+  /* ✅ top white stripe height */
+  --topbar-h:56px;
+
+  /* keep using this as the reserved height above photos */
+  --top-gap: var(--topbar-h);
+
+  --dot-size:5px;
+  --dot-gap:6px;
+  --dot-shift:-10px;
+
+  /* ✅ remove frames so content touches sides */
+  --left-frame: 0px;
+  --right-frame: 0px;
+
+  --end-gap: 24px;
+  --page-pad-top:0px;
+  --page-pad:0px;
+  --bottom-gap: 46px;  /* <- add this */
+}
+
+/* ✅ fixed top stripe, opaque, no border/frame */
+.topbar{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-h);
+  background: var(--bg);
+  z-index: 20;
+}
+
+/* ✅ stage must be positioned, and touch edges */
+.viewport{
+  position:absolute;
+  inset: 0;
+  padding-top: var(--top-gap);
+  padding-bottom: var(--bottom-gap);   /* <- add */
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.viewport::-webkit-scrollbar{ display: none; }
+
+.strip{
+  height: calc(100% - var(--top-gap) - var(--bottom-gap));  /* <- change */
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  will-change: transform;
+  transform: translate3d(0,0,0);
+}
+
+/* ✅ menu-link anchored inside the stripe */
+.menu-link{
+  position: fixed;
+  top: calc(var(--topbar-h) / 2);
+  left: 98%;
+  transform: translate(-50%, -50%) translateX(var(--dot-shift));
+  z-index: 30; /* above stripe */
+  padding: 8px 12px;
+  text-decoration: none;
+  filter: blur(3.25px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro-panel{
+  flex: 0 0 var(--intro-w, 500px);
+  height: 100%;
+  background: var(--bg);
+  position: relative;   /* ✅ for absolute-positioned text */
+  box-sizing: border-box;
+}
+
+.intro-title{ /* здесь ты стайлишь надпись фронтир */
+  /* MOVE TITLE HERE */
+  position: absolute;
+  left: 45%;
+  top: calc(25vh - var(--topbar-h));
+  top: calc(25dvh - var(--topbar-h)); /* 25% of the window, as on shadows */
+  
+  /* CHANGE TITLE FONT STYLING HERE */
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  font-weight: 400;
+  opacity: 0.75;
+  font-style: italic;
+}
+
+.intro-txt{ /* здесь ты стайлишь надпись txt */
+  /* MOVE txt HERE */
+  position: absolute;
+  top: calc(50vh - var(--topbar-h));
+  top: calc(50dvh - var(--topbar-h)); /* 50% of the window, as on shadows */
+  left: 30%;
+
+  /* CHANGE txt FONT STYLING HERE */
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  padding: 0;
+  font-family: inherit;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  font-weight: 400;
+  opacity: 0.55;
+  cursor: pointer;
+  font-style: italic;
+}
+
+
+/* kill the default dotted focus outline that can look like tiny blinking dots */
+.menu-link:focus-visible{
+  outline: 2px solid #000;
+  outline-offset: 6px;
+}
+
+/* Remove the stray pseudo-element that creates the tiny extra dots */
+.dots::before,
+.dots::after{
+  content: none !important;
+  display: none !important;
+}
+
+/* (Optional) also prevent pseudo-elements on the link itself */
+.menu-link::before,
+.menu-link::after{
+  content: none !important;
+  display: none !important;
+}
+
+
+
+    .dots{ display:flex; gap: var(--dot-gap); }
+    .dot{
+      width: var(--dot-size);
+      height: var(--dot-size);
+      border-radius: 50%;
+      background: var(--fg); /* black dots */
+      opacity: 0.9;
+    }
+    .menu-link:focus-visible{
+      outline: 2px solid var(--fg);
+      outline-offset: 4px;
+    }
+
+
+
+    /* Scrolling strip */
+.strip{
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  will-change: transform;
+  transform: translate3d(0,0,0);
+  align-items: stretch;
+}
+
+.start-spacer,
+.end-spacer{
+  flex: 0 0 var(--end-gap);
+  height: 100%;
+}
+
+    .strip img{
+      display: block;
+      height: 100%;
+      width: auto;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    /* ===== photo framing like your screenshots ===== */
+
+/* stop forcing full-height cropped images */
+.strip img{
+  height: auto !important;
+  width: auto !important;
+  object-fit: contain !important;
+  pointer-events: none;
+}
+
+.item{
+  height: 100%;
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 28px 36px;
+
+  box-sizing: border-box;   /* ✅ IMPORTANT: prevents “falling down” */
+}
+
+/* the image scales down to fit the cell, no cropping */
+.item > img{
+  max-height: 100%;
+  max-width: 100%;
+  display: block;
+}
+
+.item.large{ padding: 14px 20px; } /* less padding = bigger photo */
+.item.small{ padding: 90px 92px; } /* more padding = smaller photo */
+  /* txt pop-up */
+.modal-backdrop{
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+}
+.modal-backdrop.open{ display: grid; }
+
+.modal{
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: 48px 32px;
+  background: #fff;
+  color: #000;
+  font-family: "Montserrat", Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.modal p{ margin: 0; opacity: 0.75; }
+
+.modal-close{
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #000;
+  padding: 6px 12px;
+  font: inherit;
+  font-style: normal;
+  font-size: 20px;
+  opacity: 0.6;
+  cursor: pointer;
+}
+/* pictures stay blurred while loading, same as the rehearsal page */
+img.is-loading{
+  filter: blur(18px);
+  transform: translateZ(0);
+  /* tiny copy of the picture, shown until the full one arrives */
+  background: var(--thumb) center / 100% 100% no-repeat;
+}
+
+/* --- Mobile: shorter intro, as on bram --- */
+@media (max-width: 768px){
+  :root{ --intro-w: 320px; }
+  /* start position on phones: title, txt and first picture 60px further left */
+  .intro-panel{ margin-left: -60px; }
+}
+</style>
+</head>
+
+<body>
+  <!-- Dots link to index.html -->
+  <a class="menu-link" href="index.html" aria-label="Open menu">
+    <span class="dots" aria-hidden="true">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </span>
+  </a>
+
+  <div class="stage" id="stage">
+    <div class="viewport">
+<div class="strip" id="strip">
+  <!-- small left white gap only visible at the far-right limit -->
+  <span class="start-spacer" aria-hidden="true"></span>
+
+  <!-- ✅ new moving “white picture” -->
+  <div class="intro-panel">
+    <div class="intro-title">sports club</div>
+    <button class="intro-txt" id="txtBtn" type="button">txt</button>
+  </div>
+
+
+        <!-- 14 photos in THE SAME STRIP (same sizing + movement as frontier) -->
+<div class="item large"><img src="sport/01.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAABQBQCdASoVACAAPt1apkyopSOiMAgBEBuJaQATwFiAroE732ArstAJ3auIcWl6hEPoThwA9jIunDUwBrGambnJ0nd/MbdSmZEwnHu3Lgm7mY6u4YkXL1CI1CxPKA9XY7j7kdnElCYMzyedNpdLilEVEzgcVuY0gc5mp3F7lnxeRngV/LDJojfihbD9gdPyTUcYhf8N0Pd38/8YisMiLBCH4YRK4r8HAIw/ufDglR6Fb+t9+TRGKBvb4l+YowbRc2Rzp1xn4Yt8kcXXR777C6CT3FpoWvq7ELk+MAV9rMWzhnyPYAA=)"></div>
+<div class="item large"><img src="sport/02.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACwBQCdASoVACAAPt1ip04opaOiMBgIARAbiWkAAIrZHiV2ptfkfhvacDZd2Olh9kSmOfY2YMAA/uUjLpvZeEuVKnz2GgqOKqO19JhjUz63IjO0b48UNdneFpk1QIiS25QamptcOUxEd+BYmbvlrvWfD90moS7WE0M96vzP4adVqa52QyOQtllXzhDBRTU4KbasHZHDcszdW0Mex+3gmfL1VVusRF5jM/MAAA==)"></div>
+<div class="item small"><img src="sport/03.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAABwBQCdASoVACAAPt1irE8opaQiKAqpEBuJaQAOcHYANWaV3TQzv+bJEi72dPaIdaEMjm4AAP7ys/2YJUjydKEaV9MFyyFTh1JNSYmjFhRv0Ern2KhvsdEBjgDmBEITwKhiGEQmQNZAjRmm7nMJmPAYshQW2QyXftEzEnk6APERYdlvqrhfHLsQY7H0YI5LeZhnybAjbGFT2J6q73iwoYJCsHuCbP1TQtnVP4MEE1W+gGEFwvEPBiKpS7WYHkFdcgAAAA==)"></div>
+<div class="item large"><img src="sport/04.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRhIBAABXRUJQVlA4IAYBAAAwBgCdASogACAAPt1kqE+opSOiKAqpEBuJaQAUYHSCfUnW3dtPrepBX+AEBKNE7ehWQUgZXy/z1woAAP76mXYTL5hzM8l+cKabpNSRyfjbYWEdTu1C/OSg3giKYZaXJEKCSqEA/p62YLAWzO+ULOxO05M9K7UhK5OKm/DSqsAFljhY3GLgF4Yww0obKDOZ4WCIQOAzpKl/k7U/9/eGT1l+0biKiRMb41ad+2gzDV8iQm9WdwEtGk1ZuYFjGYIcED35ahFsQ4dCIYdRJa/HwccOT/y+TpFtRgzTDpiAds2Gd7l5SrCy0tcJG3G7NHGPZSWPwev/VymYIvGj2LwdpE6zcW64QgAA)"></div>
+<div class="item small"><img src="sport/05.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABQBQCdASoVACAAPt1kp02opaOiMBgIARAbiWkAAIrVOtxyrYvY0KOoNwcPAVH0clQ7MNAA/vQyve4E5hzmeFMBCiHu/DVMpRPX1Tw3pWSR9XA6LtMWqQ25v4mBPRrhFY5cf6teuIR9xhs7LSSAJAg0OmJT1EfiaBivOSEPXTEIZH4LYbxmf1MJ1bR9nSoEAUIwdBcVFaBjyAAA)"></div>
+<div class="item large"><img src="sport/06.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRiIBAABXRUJQVlA4IBYBAADQBgCdASogACAAPt1aqU8opKOiMBgIARAbiWkAFGB0g+D9YHaXOjE5EIDuoEVGj6gb0OFoU+zwgsgheMwPKAAA/uzCqLpNkVf1Y06xvQFtCwctdPlyyIZGKBUstcq97S8QTwi3TM/MzII+6Qxn2VevSiUm1/c+MsIZRwMNaPIxld+ikQojLVC+eOoSX7nbaO9cRvxABdsgrkXmjY+Wt0lmkq2JtN9lzFSd8XgLqiygvDVRTOXpDTNYRvoEWGrn9w10FTPGy4Aj4njdpiwqRg0s40hDWXE8MQphM60uDZV5fjrkS8J8+cZLxTC9Zv+ud53yd/mJWodmdlzoZ12fyWax6mPEkmM0XIjIqy7v8NEx7Nk4n6AAAA==)"></div>
+<div class="item large"><img src="sport/07.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAAAwBQCdASoVACAAPt1eqU6opSOiMBgIARAbiWkAAI91WTqV6yK+JobbvgtK5MhUSCAAAAD++RDzRysYYJHpegFw45IqKPo++yGVrgpkAH6se7YJVcU7mCNBC/IZR08LNjPUJlFtAQ7hkF9hQNQTJ+pk3kFATPn/IbIgjXd8z9QyjyBFQjQc4CxCywaLBrDkaX2mRu0+n3HBSu2RtYLxIH1DJwHpqzG0gAAAAA==)"></div>
+<div class="item large"><img src="sport/08.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRv4AAABXRUJQVlA4IPIAAABwBQCdASogACAAPt1gqE0opaQiMAgBEBuJaQAFEB72Mvz5aZFJxug6B1rtriMkGXCBNOQAAP7+h9PYdd8otixjf8RaCRXJeb4b2SlfrKUcL+dJpmVb3guBjD5RFusV5oWnXRgl7vRU3tsE6DL7U/Scz6vn4+05zXzysE7AKRuNKCZoVv3frEEcrBRMXp1ySmt1qvzHsXJoFS6vsM3nVTsRnPbgJ1LouygNnE9msnFzazgUrGP0zA7jsxipFGyvsErIfjfKikHvbKNX8nOZPinaXdp75zolArUJJoD1GzFtjU/8ukGLZGysAkURzQmnNH8AAA==)"></div>
+<div class="item small"><img src="sport/09.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAAAQBQCdASogABUAPt1cpkyopSOiMAgBEBuJaQAOiaLN+2anMwiNF2Fgjv7OqoZzsSggAP0af0xJyWb0s9ZTxKgDt3JSuxALk8aIWFlOijxXfcOLbZ/n/H/81D8c1rm+HPmsLgFFoPchKF5IcYdZSDHfj1ChaN7YCrEJXPb/FGBU+f/IAFhdRv+iJy6rUoLtpPZs6fcKKXBCiLTcaI9Uspg0nFE6164i0gAAAA==)"></div>
+<div class="item small"><img src="sport/10.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAAAwBgCdASogACAAPsVQnkynpSKiN+gA8BiJaQASBFnZa2TbLRzD3BNA5icmiTxKxghBujo9TYnmerIAAP7vg3Lgn4uZtES0JLA5PyflMrWOUTCTk7GeV7jiK9bMvV4cuYBj4OjvKfX1Zj920qbaS2vOU4TkszQcYPVaXrNWIohg6YY4LTkv2G9aSm6nrTauD/74rpvhwfSJreHJl5UY5Icfsug3El2c4kJpzRB0fOPwHaaGxSlqkDXVib/zkd9Q9paB8kuXwiR+1nJ3pdIMqDOh53+z4AAA)"></div>
+<div class="item large"><img src="sport/11.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAABQBQCdASoVACAAPt1kqk+opaOiKAqpEBuJaQAALozT+OuImg8EU7G1smCbnYQNyUcHAMAA/vV5rkv4zjKH9kwP74qcMT7yqBtf5jQe/dNBTWxyfmqeI8M9L2BzzzHZ0v+EwM9qf1QmWmi+97VfG+iw1CDn5ejmDKA01CYbpXgaJj7Xi8LRKRyvFpyJx+LBMNY4vJjBMHW/SHYA3wYrAUThAAA=)"></div>
+<div class="item small"><img src="sport/12.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAAAQBQCdASogACAAPtVaoUyoJSMiMAwBABqJaQAA62SGJrOVsuYy4P/FlVNmCGTCg7AAAP7xujzO28nK5wksSTVaabhWftxvGGTqI02iu+JTTwQUbUGQe0xcIUiONsOgIJBNIITv1qdjxcDz0B/znkb87U7LUfjKBBUuKQdDQkcOptggOdzUwolLOMlMkH5aOHY0RwHqatKP4rfMqieTYsjM0DKGedF3B6XhaIW4oCKbavjh/xl/R5gA)"></div>
+<div class="item small"><img src="sport/13.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAACQBQCdASoVACAAPt1gqU4opaOiMBgIARAbiWkAEU+EHp/uULM/TvlTnpHLY6CcGzJj3crgAAD+9eLn3mV3VkV69npt6sbQH8qyygUxJIlnv0CS+EsbMFR5sEPCBRNBTs1T52NN2htQuhpt3ROLIqj64xm81xIDZk3WMiM4WaVmsCcX4cZ5HDe2Jq34bbyal0/ekp7HnjQejheBQNoOVCe889iO8+M11EK5n2E5jc++pK1tte4MFWyVP7+KHdrf8yr/9sXhWn/fQAAA)"></div>
+<div class="item large"><img src="sport/14.jpg" alt="" style="--thumb:url(data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAAAQBQCdASogABUAPt1ep0yopSOiMAgBEBuJaQAOcAICj+uJvGYlwLM69yI5+8+Cz+MAAP7SAlKo52kvaz0ArG2sFbsTYqee+Z4tq+KjFmf2WEiIXbysUwdOhILQwgisQzicweTnsJWa30R3R8s5prc6mHzJL2cQcvZ5L+nAJ6v4ZutwT6zX9LnpLQJnpbqj174HOMaxWmhBJT1dsp9aNrMyFgp3TFlHSeYsGF4MiG0ljP23IpMeAAAA)"></div>
+
+  <span class="end-spacer" aria-hidden="true"></span>
+</div>
+
+
+</div>
+
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">&times;</button>
+      <p>the text will appear soon...</p>
+    </div>
+  </div>
+
+<script>
+  // blur pictures while they load, same as the rehearsal page
+  document.querySelectorAll('img').forEach((img) => {
+    img.classList.toggle('is-loading', !img.complete);
+    img.addEventListener('load', () => img.classList.remove('is-loading'));
+    img.addEventListener('error', () => {
+      console.warn('Missing image:', img.getAttribute('src'));
+      img.style.display = 'none';
+    });
+  });
+</script>
+
+<script>
+  const viewport = document.querySelector('.viewport');
+
+  // mouse wheel scrolls sideways, touch uses native scrolling
+  window.addEventListener('wheel', (e) => {
+    // while the txt popup is open, the wheel scrolls its text, not the pictures
+    if (e.target.closest && e.target.closest('.modal-backdrop')) return;
+    // use vertical as primary (mouse wheel), fall back to deltaX (trackpad)
+    const delta = (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) ? e.deltaY : e.deltaX;
+
+    const speed = 1.2; // tune
+    viewport.scrollLeft += delta * speed;
+
+    e.preventDefault();
+  }, { passive: false });
+
+  // -------------------------
+  // keep your modal code below
+  // -------------------------
+
+  const txtBtn = document.getElementById('txtBtn');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalClose = document.getElementById('modalClose');
+
+  function openModal(open){
+    modalBackdrop.classList.toggle('open', open);
+    modalBackdrop.setAttribute('aria-hidden', String(!open));
+  }
+
+  // runs once the modal markup is added to the page
+  if (modalBackdrop && modalClose) {
+    txtBtn.addEventListener('click', () => openModal(true));
+    modalClose.addEventListener('click', () => openModal(false));
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) openModal(false);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') openModal(false);
+    });
+  }
+</script>
+
+<!-- visitor statistics (GoatCounter: no cookies, dashboard at https://glishchinskaia.goatcounter.com) -->
+<script data-goatcounter="https://glishchinskaia.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
